@@ -1,10 +1,12 @@
-# Данные 4 этапов. Каждый этап: 4 действия, у каждого 3 исхода.
+# Данные 4 этапов. Короткий текст показывается в меню, а собственно result — только после выбора.
 
 
-def outcome(text, code=0, hp=0, speed=0, energy=0, hire=None):
-    # Удобный словарь исхода. effects хранит только дополнительные изменения.
+def outcome(text, result="", code=0, hp=0, speed=0, energy=0, hire=None):
+    # text — короткая подпись для меню.
+    # result — что именно произошло, показывать только после выбора.
     return {
         "text": text,
+        "result": result,
         "effects": {"code": code, "hp": hp, "speed": speed, "energy": energy},
         "hire": hire,
     }
@@ -18,24 +20,24 @@ STAGES = [
         "avatar": "[>_ ]",
         "actions": {
             "Исследовать": [
-                outcome("ls", code=1),
-                outcome("cd .."),
-                outcome("rm -rf", hp=-10),
+                outcome("ls", result="ls: C+1", code=1),
+                outcome("cd ..", result="cd ..: тупик, ничего"),
+                outcome("rm -rf", result="rm -rf: HP-10", hp=-10),
             ],
             "Отдохнуть": [
-                outcome("кофе", energy=2),
-                outcome("спящий режим", hp=5),
-                outcome("залип в соцсетях", energy=-1),
+                outcome("кофе", result="кофе: E+2", energy=2),
+                outcome("спящий режим", result="спящий режим: HP+5", hp=5),
+                outcome("залип в соцсетях", result="залип в соцсетях: E-1", energy=-1),
             ],
             "Читать документацию": [
-                outcome("man ls", code=2),
-                outcome("чтение на английском", code=1),
-                outcome("совет со Stack Overflow", speed=1),
+                outcome("man ls", result="man ls: C+2", code=2),
+                outcome("чтение на английском", result="чтение на английском: C+1", code=1),
+                outcome("совет со Stack Overflow", result="совет со Stack Overflow: V+1", speed=1),
             ],
             "Позвать на помощь": [
-                outcome("Вася-Стажёр", hire="Вася-Стажёр"),
-                outcome("Админ Борис", hire="Админ Борис"),
-                outcome("Гена-Линуксоид", hire="Гена-Линуксоид"),
+                outcome("Вася-Стажёр", result="Вася-Стажёр", hire="Вася-Стажёр"),
+                outcome("Админ Борис", result="Админ Борис", hire="Админ Борис"),
+                outcome("Гена-Линуксоид", result="Гена-Линуксоид", hire="Гена-Линуксоид"),
             ],
         },
     },
@@ -46,24 +48,24 @@ STAGES = [
         "avatar": "[>_<]",
         "actions": {
             "Исследовать": [
-                outcome("find . -name '*.py'", code=1),
-                outcome("ls -la", code=1),
-                outcome("symlink-петля в неверной папке", hp=-5),
+                outcome("find . -name '*.py'", result="find . -name '*.py': C+1", code=1),
+                outcome("ls -la", result="ls -la: скрытый файл найден, C+1", code=1),
+                outcome("symlink-петля в неверной папке", result="symlink-петля в неверной папке: HP-5", hp=-5),
             ],
             "Отдохнуть": [
-                outcome("перерыв у костра", energy=2),
-                outcome("спать под деревом", hp=5),
-                outcome("потерялся в лесу", energy=-1),
+                outcome("перерыв у костра", result="перерыв у костра: E+2", energy=2),
+                outcome("спать под деревом", result="спать под деревом: HP+5", hp=5),
+                outcome("потерялся в лесу", result="потерялся в лесу: E-1", energy=-1),
             ],
             "Читать документацию": [
-                outcome("man find", code=2),
-                outcome("README.md", code=1),
-                outcome("alias", speed=1),
+                outcome("man find", result="man find: C+2", code=2),
+                outcome("README.md", result="README.md: C+1", code=1),
+                outcome("alias", result="alias: V+1", speed=1),
             ],
             "Позвать на помощь": [
-                outcome("Лена-Тестировщица", hire="Лена-Тестировщица"),
-                outcome("Маша-Фронтенд", hire="Маша-Фронтенд"),
-                outcome("Олег-Бэкендер", hire="Олег-Бэкендер"),
+                outcome("Лена-Тестировщица", result="Лена-Тестировщица", hire="Лена-Тестировщица"),
+                outcome("Маша-Фронтенд", result="Маша-Фронтенд", hire="Маша-Фронтенд"),
+                outcome("Олег-Бэкендер", result="Олег-Бэкендер", hire="Олег-Бэкендер"),
             ],
         },
     },
@@ -74,24 +76,24 @@ STAGES = [
         "avatar": "[^_^]",
         "actions": {
             "Исследовать": [
-                outcome("кусок кода в stdout", code=3, speed=1),
-                outcome("wc -c", code=1),
-                outcome("tail -f завис в потоке", energy=-1),
+                outcome("кусок кода в stdout", result="кусок кода в stdout: C+3, V+1", code=3, speed=1),
+                outcome("wc -c", result="wc -c: C+1", code=1),
+                outcome("tail -f завис в потоке", result="tail -f завис в потоке: E-1", energy=-1),
             ],
             "Отдохнуть": [
-                outcome("курортный отдых", energy=2),
-                outcome("очистить буфер", hp=5),
-                outcome("залип в соцсетях вниз по реке", energy=-1),
+                outcome("курортный отдых", result="курортный отдых: E+2", energy=2),
+                outcome("очистить буфер", result="очистить буфер: HP+5", hp=5),
+                outcome("залип в соцсетях вниз по реке", result="залип в соцсетях вниз по реке: E-1", energy=-1),
             ],
             "Читать документацию": [
-                outcome("man read", code=2),
-                outcome("man write", code=1),
-                outcome("man tty", speed=1),
+                outcome("man read", result="man read: C+2", code=2),
+                outcome("man write", result="man write: C+1", code=1),
+                outcome("man tty", result="man tty: V+1", speed=1),
             ],
             "Позвать на помощь": [
-                outcome("Дима-DevOps", hire="Дима-DevOps"),
-                outcome("Аня-Аналитик", hire="Аня-Аналитик"),
-                outcome("спам-бот", energy=-1),
+                outcome("Дима-DevOps", result="Дима-DevOps", hire="Дима-DevOps"),
+                outcome("Аня-Аналитик", result="Аня-Аналитик", hire="Аня-Аналитик"),
+                outcome("спам-бот", result="спам-бот: E-1", energy=-1),
             ],
         },
     },
@@ -102,24 +104,24 @@ STAGES = [
         "avatar": "[$_$]",
         "actions": {
             "Исследовать": [
-                outcome("резервный конфиг найден", code=1),
-                outcome("journalctl -xe подсказал фикс", code=2),
-                outcome("принудительный reboot", hp=-5),
+                outcome("резервный конфиг найден", result="резервный конфиг найден: C+1", code=1),
+                outcome("journalctl -xe подсказал фикс", result="journalctl -xe подсказал фикс: C+2", code=2),
+                outcome("принудительный reboot", result="принудительный reboot: HP-5", hp=-5),
             ],
             "Отдохнуть": [
-                outcome("технический перерыв", energy=2),
-                outcome("перезагрузка сервиса", hp=5),
-                outcome("ночное дежурство запутало", energy=-1),
+                outcome("технический перерыв", result="технический перерыв: E+2", energy=2),
+                outcome("перезагрузка сервиса", result="перезагрузка сервиса: HP+5", hp=5),
+                outcome("ночное дежурство запутало", result="ночное дежурство запутало: E-1", energy=-1),
             ],
             "Читать документацию": [
-                outcome("man systemd", code=2),
-                outcome("man nginx", code=1),
-                outcome("man sync", speed=1),
+                outcome("man systemd", result="man systemd: C+2", code=2),
+                outcome("man nginx", result="man nginx: C+1", code=1),
+                outcome("man sync", result="man sync: V+1", speed=1),
             ],
             "Позвать на помощь": [
-                outcome("Сеньор Пётр", hire="Сеньор Пётр"),
-                outcome("Тимлид Ирина", hire="Тимлид Ирина"),
-                outcome("все на созвоне"),
+                outcome("Сеньор Пётр", result="Сеньор Пётр", hire="Сеньор Пётр"),
+                outcome("Тимлид Ирина", result="Тимлид Ирина", hire="Тимлид Ирина"),
+                outcome("все на созвоне", result="все на созвоне: ничего не происходит"),
             ],
         },
     },

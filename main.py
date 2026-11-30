@@ -47,7 +47,8 @@ def main():
         outcomes = stage["actions"][action_name]
         chosen_outcome = choose_outcome(outcomes)
 
-        print("Результат:", chosen_outcome["text"])
+        result_text = chosen_outcome.get("result")
+        print("Результат:", result_text)
         alive = apply_outcome(player, chosen_outcome)
         show_status(player)
 
