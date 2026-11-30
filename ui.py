@@ -1,22 +1,34 @@
 # Весь ввод и вывод — цвета и меню
 
 from config import ACTIONS
-from time import sleep, time
+from time import sleep
+from random import triangular
 
 # Простые ANSI-цвета
 RED = "\033[91m"
 GREEN = "\033[92m"
-BLACK_MINT = "\033[38;2;152;255;152m"
+MINT = "\033[38;2;35;195;23m"
 YELLOW = "\033[93m"
 BLUE = "\033[94m"
 RESET = "\033[0m"
-
 
 def color(text, code):
     # Красим текст....
     if not code:
         return text
     return code + str(text) + RESET
+
+def load_animation():
+    # Анимированная загрузка игры
+    # Символ загрузки
+    LOAD_CHAR = "."
+    # Кол-во символов
+    LOAD_TICKS = 110
+    for _ in range(LOAD_TICKS):
+        rand_ms = 1/triangular(1, 100, 1) # случайное кол-во миллисекунд
+        print(LOAD_CHAR, end='', flush=True)
+        sleep(rand_ms) # Спим по оконнчании вывода символа
+    print()
 
 def show_greetings():
     # ASCII-арт логотипа игры
@@ -44,23 +56,14 @@ def show_greetings():
 @ .@o  @@@# @@@@@ .@# #@@@@@@- @@@@@@-.@@@@@ #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @ .@@@. #@# ===-  #@# -====#@@o  =#.  @@@@@@ #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"""
-    print(color(LOGO, BLACK_MINT))
-    # Анимированная загрузка игры
-    # Символ загрузки
-    LOAD_CHAR = "."
-    # Время загрузки (в секундах)
-    LOAD_TIME = 8
-    # Кол-во символов
-    LOAD_TICKS = 25
-    for _ in range(LOAD_TICKS):
-        print(LOAD_CHAR, end=sleep(LOAD_TIME/LOAD_TICKS)) # Спим по оконнчании вывода символа
-    print()
+    print(color(LOGO, MINT))
+    load_animation()
     # ВСтупительные слова
     INTRODUCTION = """ЭТО КОНСОЛЬНЫЙ КВЕСТ ПРО КОНСОЛЬНЫЙ КВЕСТ
 Консольный квест Консолик проснулся в чёрном окне с мигающим курсором.
 Помоги ему пройти 4 этапа разработки, собрать куски кода и команду девелоперов,
 а затем победить Сегфолта и стать полноценным релиз-кандидатом v1.0."""
-    print(color(INTRODUCTION, BLACK_MINT))
+    print(color(INTRODUCTION, MINT))
     sleep(2.5)
     CHARS_INFOTEXT = """Характеристики:
 HP — стабильность (в пройденных тестах). Если упадёт до 0, программа упадёт и не поднимется.
@@ -73,7 +76,7 @@ E — заряд (в ваттах). Каждый этап стоит 1 един�
 def show_stage(stage):
     print()
     print(color(f"=== Этап {str(stage["id"])}: {stage["name"]} ===", BLUE))
-    print(color(f"{stage["version"]} {stage["avatar"]}", BLACK_MINT))
+    print(color(f"{stage["version"]} {stage["avatar"]}", MINT))
 
 
 def show_status(player):
@@ -103,6 +106,7 @@ def choose_action():
 
 
 def choose_outcome(outcomes):
+    print()
     print("Выберите исход:")
     for number, item in enumerate(outcomes, start=1):
         print(number, "-", item["text"])

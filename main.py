@@ -40,7 +40,8 @@ def main():
 
         player["energy"] -= 1
         show_status(player)
-
+        sleep(2)
+        print()
         action_name = choose_action()
         outcomes = stage["actions"][action_name]
         chosen_outcome = choose_outcome(outcomes)
