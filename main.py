@@ -1,7 +1,7 @@
 # Запуск игры. Сохранения, цвета, главный цикл.
 
 import sys
-
+from time import sleep
 from characters import create_player
 from player import apply_outcome, is_alive
 from stages import STAGES
@@ -14,8 +14,6 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
 
     show_greetings()
-    # print(color("Консолик проснулся в чёрном окне с мигающим курсором.", "\033[96m"))
-    # print("Нужно пройти 4 этапа и победить Сегфолта.")
 
     # Пробуем загрузить сохранение.
     loaded = load_game()
@@ -50,11 +48,10 @@ def main():
         result_text = chosen_outcome.get("result")
         print("Результат:", result_text)
         alive = apply_outcome(player, chosen_outcome)
-        show_status(player)
-
+        sleep(2)
         # Сохраняем прогресс после этапа.
         save_game(player, index + 1)
-
+        sleep(2)
         if not alive:
             print(color("Стабильность упала до 0. Программа упала. Поражение.", "\033[91m"))
             return
@@ -64,7 +61,8 @@ def main():
 
     win = fight_boss(player)
     if win:
-        print(color("Победа! Консолик стал приложением v1.0.", "\033[92m"))
+        print(color("Победа! Консолик стал полноценным приложением v1.0.", "\033[92m"))
+        print(color("[$_$] — ТЕПЕРЬ Я РЕЛИЗ-КАНДИДАТ, ЮХУУУ", "\033[92m"))
         print("Осталось HP:", player["hp"])
         delete_save()
     else:

@@ -26,7 +26,7 @@ def add_code(player, amount):
 
 
 def hire_dev(player, dev_name):
-    # Ищем разраба в данных.
+    # Ищем разраба!
     dev = find_dev_by_name(dev_name)
     if dev is None:
         return False
