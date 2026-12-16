@@ -1,73 +1,64 @@
-# Запуск игры. Сохранения, цвета, главный цикл.
+# Запуск квеста и основной цикл.
 
 import sys
-from time import sleep
+
 from characters import create_player
-from player import apply_outcome, is_alive
+from player import apply_outcome
 from stages import STAGES
 from combat import fight_boss
-from ui import show_greetings, show_stage, show_status, choose_action, choose_outcome, color
+from ui import show_greetings, show_stage, show_status, choose_action, choose_outcome, color, GREEN, RED, MINT
 from save import load_game, save_game, delete_save
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
 
     show_greetings()
 
-    # Пробуем загрузить сохранение.
+    player = create_player()
+    start_index = 0
+
     loaded = load_game()
     if loaded is not None:
         answer = input("Найдено сохранение. Загрузить? (y/n): ").strip().lower()
         if answer == "y":
             player = loaded["player"]
             start_index = loaded["stage_index"]
-        else:
-            player = create_player()
-            start_index = 0
-    else:
-        player = create_player()
-        start_index = 0
 
-    # Основной цикл по этапам.
+    # Проходим оставшиеся этапы.
     for index in range(start_index, len(STAGES)):
+        if player["energy"] <= 0:
+            print(color("Заряд закончился. Поражение.", RED))
+            return
+
         stage = STAGES[index]
         show_stage(stage)
-
-        if player["energy"] <= 0:
-            print(color("Заряд закончился. Поражение.", "\033[91m"))
-            return
+        show_status(player)
 
         player["energy"] -= 1
-        show_status(player)
-        sleep(2)
-        print()
-        action_name = choose_action()
-        outcomes = stage["actions"][action_name]
-        chosen_outcome = choose_outcome(outcomes)
+        action = choose_action()
+        outcome = choose_outcome(stage["actions"][action])
 
-        result_text = chosen_outcome.get("result")
-        print("Результат:", result_text)
-        alive = apply_outcome(player, chosen_outcome)
-        sleep(2)
-        # Сохраняем прогресс после этапа.
-        save_game(player, index + 1)
-        sleep(2)
+        print("Результат:", outcome["result"])
+        alive = apply_outcome(player, outcome)
+
         if not alive:
-            print(color("Стабильность упала до 0. Программа упала. Поражение.", "\033[91m"))
+            print(color("Консолик потерял стабильность или заряд. Поражение.", RED))
             return
 
-    print()
-    print(color("Финальный босс: Сегфолт (Segmentation Fault).", "\033[95m"))
+        save_game(player, index + 1)
 
-    win = fight_boss(player)
-    if win:
-        print(color("Победа! Консолик стал полноценным приложением v1.0.", "\033[92m"))
-        print(color("[$_$] — ТЕПЕРЬ Я РЕЛИЗ-КАНДИДАТ, ЮХУУУ", "\033[92m"))
+    print()
+    print(color("Финальный босс: Сегфолт (Segmentation Fault).", MINT))
+
+    if fight_boss(player):
+        print(color("Победа! Консолик стал полноценным приложением v1.0.", GREEN))
+        print(color("[$_$] — ТЕПЕРЬ Я РЕЛИЗ-КАНДИДАТ, ЮХУУУ", GREEN))
         print("Осталось HP:", player["hp"])
         delete_save()
     else:
-        print(color("Сегфолт победил. Поражение.", "\033[91m"))
+        print(color("Сегфолт победил. Поражение.", RED))
 
 
 if __name__ == "__main__":

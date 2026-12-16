@@ -59,10 +59,11 @@ python -m unittest tests.test_game
 
 ## Файлы
 
-- `config.py` — все числа
+- `config.py` — начальные характеристики и параметры босса
 - `characters.py` — разрабы и `create_player()`
-- `player.py` — `heal`, `take_damage`, `add_code`, `hire_dev`, `calc_attack`, `apply_outcome`, `is_alive`
+- `player.py` — изменение характеристик, найм и расчёт атаки
 - `stages.py` — данные этапов
 - `combat.py` — бой с Сегфолтом
 - `ui.py` — ввод, вывод, меню, аватары
+- `save.py` — сохранение и загрузка прогресса
 - `main.py` — запуск и главный цикл

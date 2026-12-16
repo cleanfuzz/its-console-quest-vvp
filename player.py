@@ -1,17 +1,18 @@
-# Функции изменения состояния игрока. Вся механика игрока живёт здесь.
+# Изменение характеристик Консолика.
 
 from characters import find_dev_by_name
 
+
 def clamp_hp(player):
-    # HP не может быть меньше 0 и больше hp_max.
+    # Стабильность не должна выходить за границы.
     if player["hp"] < 0:
         player["hp"] = 0
+
     if player["hp"] > player["hp_max"]:
         player["hp"] = player["hp_max"]
 
 
 def heal(player, amount):
-    # Лечение только здесь (так проще менять механику).
     player["hp"] += amount
     clamp_hp(player)
 
@@ -26,17 +27,15 @@ def add_code(player, amount):
 
 
 def hire_dev(player, dev_name):
-    # Ищем разраба!
     dev = find_dev_by_name(dev_name)
     if dev is None:
         return False
 
-    # Не нанимаем одного и того же разраба дважды.
-    for already_hired in player["team"]:
-        if already_hired == dev_name:
+    # Один и тот же разраб не может вступить в команду дважды.
+    for hired_dev in player["team"]:
+        if hired_dev == dev_name:
             return False
 
-    # Добавляем в команду и применяем его эффекты.
     player["team"].append(dev_name)
     heal(player, dev["hp"])
     player["speed"] += dev["speed"]
@@ -45,45 +44,34 @@ def hire_dev(player, dev_name):
 
 
 def calc_attack(player):
-    # Формула атаки живёт в одном месте.
     attack = player["code"]
 
+    # К коду прибавляем бонусы всей команды.
     for dev_name in player["team"]:
         dev = find_dev_by_name(dev_name)
         if dev is not None:
             attack += dev["bonus"]
+
     return attack
 
 
 def apply_outcome(player, outcome):
-    # Применяет исход к игроку. Одно место для всех исходов.
+    # Применяем изменения после выбранного действия.
     effects = outcome.get("effects", {})
-
-    # HP: положительное — лечение, отрицательное — урон.
     hp_change = effects.get("hp", 0)
+
     if hp_change > 0:
         heal(player, hp_change)
     elif hp_change < 0:
         take_damage(player, -hp_change)
 
-    code_change = effects.get("code", 0)
-    if code_change:
-        add_code(player, code_change)
+    add_code(player, effects.get("code", 0))
+    player["speed"] += effects.get("speed", 0)
+    player["energy"] += effects.get("energy", 0)
 
-    speed_change = effects.get("speed", 0)
-    if speed_change:
-        player["speed"] += speed_change
-
-    energy_change = effects.get("energy", 0)
-    if energy_change:
-        player["energy"] += energy_change
-
-    # Найм разраба, если он указан в исходе.
-    hire_name = outcome.get("hire")
-    if hire_name:
-        hired = hire_dev(player, hire_name)
-        if not hired:
-            print("Этот разраб уже в команде.")
+    dev_name = outcome.get("hire")
+    if dev_name and not hire_dev(player, dev_name):
+        print("Не удалось нанять разраба:", dev_name)
 
     return is_alive(player)
 

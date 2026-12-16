@@ -1,10 +1,11 @@
-# Весь ввод и вывод — цвета и меню
+# Вывод текста, цвета и выбор действий.
+
+from time import sleep
 
 from config import ACTIONS
-from time import sleep
-from random import triangular
 
-# Простые ANSI-цвета
+
+# ANSI-цвета для консоли.
 RED = "\033[91m"
 GREEN = "\033[92m"
 MINT = "\033[38;2;35;195;23m"
@@ -12,27 +13,25 @@ YELLOW = "\033[93m"
 BLUE = "\033[94m"
 RESET = "\033[0m"
 
+
 def color(text, code):
-    # Красим текст....
     if not code:
-        return text
+        return str(text)
+
     return code + str(text) + RESET
 
+
 def load_animation():
-    # Анимированная загрузка игры
-    # Символ загрузки
-    LOAD_CHAR = "."
-    # Кол-во символов
-    LOAD_TICKS = 110
-    for _ in range(LOAD_TICKS):
-        rand_ms = 1/triangular(1, 100, 1) # случайное кол-во миллисекунд
-        print(LOAD_CHAR, end='', flush=True)
-        sleep(rand_ms) # Спим по оконнчании вывода символа
+    # Короткая анимация загрузки.
+    for _ in range(12):
+        print(".", end="", flush=True)
+        sleep(0.05)
+
     print()
 
+
 def show_greetings():
-    # ASCII-арт логотипа игры
-    LOGO = """@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+    logo = """@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@     @@@        .@@@     @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 = =@@@#  @@@@o @@@@@  @@@@@  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@####. @@@@o @@@@= #@@@@@@ .@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -56,65 +55,76 @@ def show_greetings():
 @ .@o  @@@# @@@@@ .@# #@@@@@@- @@@@@@-.@@@@@ #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @ .@@@. #@# ===-  #@# -====#@@o  =#.  @@@@@@ #@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@"""
-    print(color(LOGO, MINT))
+    print(color(logo, MINT))
     load_animation()
-    # ВСтупительные слова
-    INTRODUCTION = """ЭТО КОНСОЛЬНЫЙ КВЕСТ ПРО КОНСОЛЬНЫЙ КВЕСТ
-Консольный квест Консолик проснулся в чёрном окне с мигающим курсором.
-Помоги ему пройти 4 этапа разработки, собрать куски кода и команду девелоперов,
-а затем победить Сегфолта и стать полноценным релиз-кандидатом v1.0."""
-    print(color(INTRODUCTION, MINT))
-    sleep(2.5)
-    CHARS_INFOTEXT = """Характеристики:
-HP — стабильность (в пройденных тестах). Если упадёт до 0, программа упадёт и не поднимется.
-C — код (в тысячах строк). Чем больше понаписано, тем сильнее шокирующее воздействие (атака).
-V — скорость (в петафлопсах). Решает, кто бьёт первым в бою с боссом.
-E — заряд (в ваттах). Каждый этап стоит 1 единицу; если заряд кончится, игра окончена."""
-    print(CHARS_INFOTEXT)
+
+    introduction = """ЭТО КОНСОЛЬНЫЙ КВЕСТ ПРО КОНСОЛЬНЫЙ КВЕСТ
+Консолик проснулся в чёрном окне с мигающим курсором.
+Помоги ему пройти 4 этапа, собрать код и команду,
+а затем победить Сегфолта и стать релиз-кандидатом v1.0."""
+    print(color(introduction, MINT))
+
+    print("""
+Характеристики
+HP — стабильность. При HP = 0 программа падает.
+C — код. Вместе с бонусами команды определяет силу атаки.
+V — скорость. Решает, кто бьёт первым.
+E — заряд. Каждый этап стоит 1 единицу. При E = 0 игра окончена.
+""")
 
 
 def show_stage(stage):
     print()
-    print(color(f"=== Этап {str(stage["id"])}: {stage["name"]} ===", BLUE))
-    print(color(f"{stage["version"]} {stage["avatar"]}", MINT))
+    print(color("=== Этап " + str(stage["id"]) + ": " + stage["name"] + " ===", BLUE))
+    print(color(stage["version"] + " " + stage["avatar"], MINT))
 
 
 def show_status(player):
-    hp_color = GREEN if player["hp"] > 10 else RED
+    hp_color = GREEN
+    if player["hp"] <= 10:
+        hp_color = RED
+
     print("HP:", color(player["hp"], hp_color), "/", player["hp_max"])
     print("C (код):", player["code"])
     print("V (скорость):", player["speed"])
     print("E (заряд):", color(player["energy"], YELLOW))
+
     if player["team"]:
         print("Команда:", ", ".join(player["team"]))
     else:
         print("Команда: пока пусто")
 
 
-def choose_action():
-    print("Выберите действие:")
-    for number, action in enumerate(ACTIONS, start=1):
-        print(number, "-", action)
+def choose_number(options, title):
+    print()
+    print(title)
+
+    for number, option in enumerate(options, start=1):
+        print(number, "-", option)
 
     while True:
         raw = input("Ваш выбор: ").strip()
-        if raw.isdigit():
+
+        try:
             choice = int(raw)
-            if 1 <= choice <= len(ACTIONS):
-                return ACTIONS[choice - 1]
+        except ValueError:
+            choice = 0
+
+        if 1 <= choice <= len(options):
+            return choice - 1
+
         print(color("Неверный ввод. Попробуйте снова.", RED))
+
+
+def choose_action():
+    index = choose_number(ACTIONS, "Выберите действие:")
+    return ACTIONS[index]
 
 
 def choose_outcome(outcomes):
-    print()
-    print("Выберите исход:")
-    for number, item in enumerate(outcomes, start=1):
-        print(number, "-", item["text"])
+    options = []
+    for outcome in outcomes:
+        options.append(outcome["text"])
 
-    while True:
-        raw = input("Ваш выбор: ").strip()
-        if raw.isdigit():
-            choice = int(raw)
-            if 1 <= choice <= len(outcomes):
-                return outcomes[choice - 1]
-        print(color("Неверный ввод. Попробуйте снова.", RED))
+    index = choose_number(options, "Выберите исход:")
+    return outcomes[index]
